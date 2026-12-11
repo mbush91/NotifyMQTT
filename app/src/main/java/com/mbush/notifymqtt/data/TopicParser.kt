@@ -5,6 +5,7 @@ enum class SubscriptionBehavior(val token: String) {
     SILENT("silent"),
     LOG_ONLY("log"),
     MISSING("missing"),
+    QUESTION("question"),
     ;
 }
 
@@ -70,6 +71,8 @@ object TopicParser {
         return when {
             action in setOf("ding", "audible", "notify", "sound") ->
                 SubscriptionRule(topicFilter, SubscriptionBehavior.DING)
+
+            action == "question" -> SubscriptionRule(topicFilter, SubscriptionBehavior.QUESTION)
 
             action in setOf("silent", "quiet") ->
                 SubscriptionRule(topicFilter, SubscriptionBehavior.SILENT)

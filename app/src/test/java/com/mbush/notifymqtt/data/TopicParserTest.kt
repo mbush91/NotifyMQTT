@@ -59,6 +59,13 @@ class TopicParserTest {
     }
 
     @Test
+    fun parsesQuestionBehavior() {
+        val rules = TopicParser.parse("notify/test/questions/+ | question")
+        assertEquals(SubscriptionBehavior.QUESTION,
+            TopicParser.behaviorFor("notify/test/questions/id", rules))
+    }
+
+    @Test
     fun missingBehaviorAliasesAreSupported() {
         assertEquals(
             SubscriptionRule("a", SubscriptionBehavior.MISSING, timeoutMinutes = 5),

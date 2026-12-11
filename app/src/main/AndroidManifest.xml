@@ -27,6 +27,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".InboxActivity" android:exported="false"
+            android:theme="@style/Theme.NotifyMQTT" android:windowSoftInputMode="adjustResize" />
+
         <service
             android:name=".mqtt.MqttForegroundService"
             android:exported="false"

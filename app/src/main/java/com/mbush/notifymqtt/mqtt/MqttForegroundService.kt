@@ -163,6 +163,9 @@ class MqttForegroundService : Service() {
                 when (TopicParser.behaviorFor(topic, subscriptions)) {
                     SubscriptionBehavior.DING -> publisher.show(topic, payload, sound = true)
                     SubscriptionBehavior.SILENT -> publisher.show(topic, payload, sound = false)
+                    SubscriptionBehavior.QUESTION -> if (!message.isRetained) {
+                        publisher.question(settings.brokerUri, topic, payload)
+                    }
                     SubscriptionBehavior.LOG_ONLY -> messageLogger.log(topic, payload)
                     SubscriptionBehavior.MISSING -> messageLogger.log(topic, payload)
                     null -> messageLogger.log(topic, payload)
