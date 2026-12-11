@@ -7,9 +7,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.mbush.notifymqtt.MainActivity
+import com.mbush.notifymqtt.InboxActivity
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager =
@@ -85,11 +87,13 @@ class NotificationHelper(private val context: Context) {
             .build()
     }
 
-    fun messageNotification(topic: String, payload: String, dingEnabled: Boolean): Notification {
+    fun messageNotification(id: String, topic: String, payload: String, dingEnabled: Boolean): Notification {
         val openIntent = PendingIntent.getActivity(
             context,
-            topic.hashCode(),
-            Intent(context, MainActivity::class.java),
+            0,
+            Intent(context, InboxActivity::class.java).apply {
+                data = Uri.parse("notify-inbox://message/$id")
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

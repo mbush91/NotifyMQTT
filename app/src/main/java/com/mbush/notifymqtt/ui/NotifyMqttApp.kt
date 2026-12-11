@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mbush.notifymqtt.InboxActivity
 import com.mbush.notifymqtt.data.AppSettings
 import com.mbush.notifymqtt.data.SettingsRepository
 import com.mbush.notifymqtt.mqtt.LoggedMessage
@@ -205,7 +206,7 @@ private fun NotifyMqttScreen(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Subscriptions", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Use one line per subscription: topic | ding, topic | silent, or topic | log. " +
+                        "Use one line per subscription: topic | ding, topic | silent, topic | log, or topic | question. " +
                             "Plain topic lines use the default below. First matching rule wins.",
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -239,6 +240,15 @@ private fun NotifyMqttScreen(
                     ToggleRow("Start after reboot", settings.autoStartOnBoot) {
                         scope.launch { settingsRepository.updateAutoStartOnBoot(it) }
                     }
+                }
+            }
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Notification inbox", style = MaterialTheme.typography.titleMedium)
+                    Text("Read notifications and respond to questions.")
+                    Button(onClick = { context.startActivity(Intent(context, InboxActivity::class.java)) },
+                        modifier = Modifier.fillMaxWidth()) { Text("Open inbox") }
                 }
             }
 
