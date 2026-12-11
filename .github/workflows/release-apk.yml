@@ -2,14 +2,8 @@ name: Release APK
 
 on:
   push:
-    tags:
-      - "v*"
-  workflow_dispatch:
-    inputs:
-      version_name:
-        description: Version name, for example 0.1.0
-        required: false
-        type: string
+    branches:
+      - release/v0.4.0
 
 permissions:
   contents: write
@@ -22,18 +16,14 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+        with:
+          ref: ad2895d7446bee9ca0763d6986a5f2db0a7768e4
 
       - name: Resolve version
         id: version
         shell: bash
         run: |
-          if [[ -n "${{ github.event.inputs.version_name }}" ]]; then
-            VERSION_NAME="${{ github.event.inputs.version_name }}"
-          elif [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            VERSION_NAME="${GITHUB_REF_NAME#v}"
-          else
-            VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}"
-          fi
+          VERSION_NAME="0.4.0"
           VERSION_CODE="${GITHUB_RUN_NUMBER}"
           echo "VERSION_NAME=${VERSION_NAME}" >> "${GITHUB_ENV}"
           echo "VERSION_CODE=${VERSION_CODE}" >> "${GITHUB_ENV}"
@@ -73,9 +63,15 @@ jobs:
           name: NotifyMQTT-${{ steps.version.outputs.version_name }}-apk
           path: dist/*.apk
 
+      - name: Push release tag
+        shell: bash
+        run: |
+          git tag v0.4.0 ad2895d7446bee9ca0763d6986a5f2db0a7768e4
+          git push origin refs/tags/v0.4.0
+
       - name: Publish GitHub release
-        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v0.4.0
           files: dist/*.apk
           generate_release_notes: true
