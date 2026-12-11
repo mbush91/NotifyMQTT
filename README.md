@@ -33,6 +33,11 @@ are non-retained. Duplicate question IDs are suppressed, including after restart
 
 Tap a notification to view its full content, or open the persistent inbox
 from the main screen. Questions have a response field and response history.
+Question notifications also provide an Android inline **Reply** action (unlock
+if required), so the app does not need to be opened. Type a reply and tap Send.
+The reply is saved to the inbox, then published by an expedited background job.
+The notification shows send status and retains the Reply action until closure.
+Tap the notification to read the full question or retry unconfirmed replies.
 Multiple replies are supported while the question remains open. Failed sends
 are stored and can be retried using the same response ID. "Published to broker"
 means MQTT acknowledgement, not confirmation that the requester received it.

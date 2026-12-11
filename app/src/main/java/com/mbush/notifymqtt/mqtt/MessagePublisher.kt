@@ -18,14 +18,31 @@ class MessagePublisher(context: Context) {
     fun question(broker: String, topic: String, payload: String) {
         val event = QuestionProtocol.parse(topic, payload) ?: return
         store.recordQuestion(broker, topic, event)?.let { notify(it, true) }
+        if (event.closed) refreshQuestion(store.questionId(broker, topic))
     }
 
-    private fun notify(entry: InboxMessage, sound: Boolean) {
+    // Serialize updates from the MQTT callback and reply worker; always re-read
+    // the database so a late worker result cannot reopen a closed question.
+    fun refreshQuestion(id: String, status: String? = null) = synchronized(updateLock) {
+        val entry = store.find(id) ?: return@synchronized
+        if (entry.replyTopic == null || entry.payload.isEmpty()) return@synchronized
+        if (manager.activeNotifications.none { it.tag == id && it.id == 0 }) return@synchronized
         try {
-            val title = if (entry.replyTopic == null) entry.topic else "Question: ${entry.topic}"
-            manager.notify(entry.id, 0, helper.messageNotification(entry.id, title, entry.payload, sound))
+            manager.notify(id, 0, helper.messageNotification(entry, true, status))
+        } catch (_: SecurityException) {
+            // The inbox retains all replies even when notifications are disabled.
+        }
+    }
+
+    private fun notify(entry: InboxMessage, sound: Boolean) = synchronized(updateLock) {
+        try {
+            manager.notify(entry.id, 0, helper.messageNotification(entry, sound))
         } catch (_: SecurityException) {
             // Still available in the inbox when notification permission is denied.
         }
+    }
+
+    companion object {
+        private val updateLock = Any()
     }
 }
