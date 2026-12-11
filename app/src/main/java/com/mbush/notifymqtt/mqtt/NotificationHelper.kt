@@ -10,6 +10,8 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.core.app.RemoteInput
+import com.mbush.notifymqtt.data.InboxMessage
 import com.mbush.notifymqtt.MainActivity
 import com.mbush.notifymqtt.InboxActivity
 
@@ -87,7 +89,14 @@ class NotificationHelper(private val context: Context) {
             .build()
     }
 
-    fun messageNotification(id: String, topic: String, payload: String, dingEnabled: Boolean): Notification {
+    fun messageNotification(
+        entry: InboxMessage,
+        dingEnabled: Boolean,
+        replyStatus: String? = null,
+    ): Notification {
+        val id = entry.id
+        val topic = if (entry.replyTopic == null) entry.topic else "Question: ${entry.topic}"
+        val payload = entry.payload
         val openIntent = PendingIntent.getActivity(
             context,
             0,
@@ -99,7 +108,7 @@ class NotificationHelper(private val context: Context) {
 
         val channelId = if (dingEnabled) MESSAGE_DING_CHANNEL_ID else MESSAGE_SILENT_CHANNEL_ID
 
-        return NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(topic)
             .setContentText(payload.take(MAX_SINGLE_LINE_PAYLOAD))
@@ -109,7 +118,38 @@ class NotificationHelper(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(if (dingEnabled) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setSilent(!dingEnabled)
-            .build()
+            .setOnlyAlertOnce(true)
+
+        if (entry.replyTopic != null) {
+            val open = entry.canReply()
+            builder.setSubText(if (!open) "Question closed or expired" else replyStatus ?: "Reply requested")
+            if (open) {
+                // RemoteInput requires a mutable PendingIntent. Keep it explicit and
+                // uniquely identified by the stored question ID, never a reply topic.
+                val replyIntent = PendingIntent.getBroadcast(
+                    context,
+                    0,
+                    Intent(context, InlineReplyReceiver::class.java).apply {
+                        action = InlineReplyReceiver.ACTION_REPLY
+                        data = Uri.parse("notify-inbox://reply/$id")
+                    },
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                val input = RemoteInput.Builder(InlineReplyReceiver.KEY_TEXT)
+                    .setLabel("Your response")
+                    .build()
+                builder.addAction(
+                    NotificationCompat.Action.Builder(android.R.drawable.ic_menu_send, "Reply", replyIntent)
+                        .addRemoteInput(input)
+                        .setAllowGeneratedReplies(false)
+                        .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+                        .setShowsUserInterface(false)
+                        .setAuthenticationRequired(true)
+                        .build(),
+                )
+            }
+        }
+        return builder.build()
     }
 
     companion object {

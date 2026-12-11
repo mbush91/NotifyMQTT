@@ -76,6 +76,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.eclipse.paho)
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

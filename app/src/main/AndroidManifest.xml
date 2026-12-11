@@ -36,6 +36,10 @@
             android:foregroundServiceType="remoteMessaging" />
 
         <receiver
+            android:name=".mqtt.InlineReplyReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".mqtt.BootReceiver"
             android:enabled="true"
             android:exported="false">

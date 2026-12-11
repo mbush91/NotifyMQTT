@@ -50,8 +50,11 @@ class InboxStore private constructor(context: Context) :
 
     // A closure received before the question creates a tombstone, preventing late
     // QoS redelivery from reopening it. The broker is part of the local identity.
+    fun questionId(broker: String, topic: String): String =
+        UUID.nameUUIDFromBytes("$broker\u0000$topic".toByteArray(Charsets.UTF_8)).toString()
+
     fun recordQuestion(broker: String, topic: String, event: QuestionEvent): InboxMessage? {
-        val id = UUID.nameUUIDFromBytes("$broker\u0000$topic".toByteArray(Charsets.UTF_8)).toString()
+        val id = questionId(broker, topic)
         val now = System.currentTimeMillis()
         val db = writableDatabase
         db.beginTransaction()
